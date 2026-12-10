@@ -5,6 +5,7 @@ from discord.ext import commands
 from dotenv import load_dotenv
 import aiohttp
 from datetime import date
+from horaires import recuperer_horaires
 
 load_dotenv()
 
@@ -26,27 +27,21 @@ async def on_ready():
     print("Commandes synchronisées !")
 
 
-async def recuperer_horaires():
-    aujourd_hui = date.today().strftime("%d-%m-%Y")
-
-    url = f"https://api.aladhan.com/v1/timingsByCity/{aujourd_hui}"
-
-    params = {
-        "city": "Lyon",
-        "country": "France",
-        "method": 12
-    }
-
-    async with aiohttp.ClientSession() as session:
-        async with session.get(url, params=params) as response:
-            response.raise_for_status()
-            resultat = await response.json()
-
-    return resultat["data"]["timings"]
-
-
 @bot.tree.command(name="heures_prières", description="Obtenez les horaires de prière pour aujourd'hui")
 async def prieres(interaction):
-    await interaction.response.send_message("Voici les horaires de prière pour aujourd'hui : ...")
+
+    await interaction.response.defer()
+    horaires = await recuperer_horaires()
+    
+    noms = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
+
+    texte = "Horaires de prière pour aujourd'hui :\n\n"
+    for nom in noms:
+        texte += f"{nom} : {horaires[nom]}\n"
+        
+    print(texte)
+    await interaction.followup.send(f"{texte}")
+
+
 
 bot.run(TOKEN)
