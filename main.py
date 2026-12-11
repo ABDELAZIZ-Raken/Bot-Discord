@@ -34,8 +34,10 @@ async def prieres(interaction, ville: str):
 
     await interaction.response.defer()
 
+    jour = date.today()
+
     try :
-        horaires = await recuperer_horaires(ville)
+        horaires = await recuperer_horaires(ville, jour)
     except aiohttp.ClientResponseError: # Problème de connexion ou de réponse de l'API a cause d'une ville non trouvée (erreur inscrite dans le terminal avant cette correction : ClientResponseError: 503 )
         await interaction.followup.send(f"Erreur lors de la récupération des horaires : Ville non trouvée")
         return
@@ -53,9 +55,12 @@ async def prieres(interaction, ville: str):
 async def temps_restant(interaction, ville: str):
 
     await interaction.response.defer()
- 
+
+    jour = date.today()
+    demain = jour + timedelta(days=1)
+
     try :
-        horaires = await recuperer_horaires(ville)
+        horaires = await recuperer_horaires(ville, jour)
     except aiohttp.ClientResponseError: # Problème de connexion ou de réponse de l'API a cause d'une ville non trouvée (erreur inscrite dans le terminal avant cette correction : ClientResponseError: 503 )
         await interaction.followup.send(f"Erreur lors de la récupération des horaires : Ville non trouvée")
         return 
@@ -64,9 +69,9 @@ async def temps_restant(interaction, ville: str):
 
     texte = f"Temps restant avant la prochaine prière à {ville} : \n\n"
     
-    maintenant = datetime.now().replace(microsecond=0) # Corrige le problème des décimales dans le temps restant en supprimeant les microsecondes (exemple : Dhuhr : 4:02:51.814059 -> après Dhuhr : 4:02:51)
-
-   # maintenant = datetime(2026, 12, 11, 23, 0) Me permet de tester le bot a une date et une heure précise 
+   # maintenant = datetime.now().replace(microsecond=0) # Corrige le problème des décimales dans le temps restant en supprimeant les microsecondes (exemple : Dhuhr : 4:02:51.814059 -> après Dhuhr : 4:02:51)
+    
+    maintenant = datetime(2026, 12, 11, 23, 0) # Me permet de tester le bot a une date et une heure précise 
    
     print(texte)
 
@@ -76,11 +81,14 @@ async def temps_restant(interaction, ville: str):
 
         if heure_prière < maintenant:
             texte += f"{nom} : Déjà passée\n"
-        else:
+        else: 
             temps_restant = heure_prière - maintenant
             texte += f"{nom} : {temps_restant}\n"
-            await interaction.followup.send(f"{texte}")
             break
+    else:
+        horaires = await recuperer_horaires(ville, demain)
+
+    await interaction.followup.send(f"{texte}")
 
         
 

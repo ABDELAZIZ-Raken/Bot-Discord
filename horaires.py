@@ -5,15 +5,15 @@ from datetime import date
 from datetime import datetime
 
 
-async def recuperer_horaires(ville):
-    aujourd_hui = date.today().strftime("%d-%m-%Y")
+async def recuperer_horaires(ville, jour):
+    aujourd_hui = jour.strftime("%d-%m-%Y")
 
     url = f"https://api.aladhan.com/v1/timingsByCity/{aujourd_hui}"
 
     params = {
         "city": ville,
         "country": "France",
-        "method": 12
+        "method": 12,
     }
 
     async with aiohttp.ClientSession() as session:
