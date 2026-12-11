@@ -5,9 +5,9 @@ import discord
 from discord.ext import commands
 from dotenv import load_dotenv
 import aiohttp
-from datetime import date
 from horaires import recuperer_horaires
 from datetime import datetime
+from datetime import date, timedelta
 
 load_dotenv()
 
@@ -63,15 +63,29 @@ async def temps_restant(interaction, ville: str):
     noms = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
 
     texte = f"Temps restant avant la prochaine prière à {ville} : \n\n"
+    
+    maintenant = datetime.now().replace(microsecond=0) # Corrige le problème des décimales dans le temps restant en supprimeant les microsecondes (exemple : Dhuhr : 4:02:51.814059 -> après Dhuhr : 4:02:51)
 
-    maintenant = datetime.now()
-
+   # maintenant = datetime(2026, 12, 11, 23, 0) Me permet de tester le bot a une date et une heure précise 
+   
     print(texte)
 
     for nom in noms :
         heures_utiles = datetime.strptime(horaires[nom], "%H:%M").time()
         heure_prière = datetime.combine(maintenant.date(), heures_utiles)
-        print(heure_prière)
+
+        if heure_prière < maintenant:
+            texte += f"{nom} : Déjà passée\n"
+        else:
+            temps_restant = heure_prière - maintenant
+            texte += f"{nom} : {temps_restant}\n"
+            await interaction.followup.send(f"{texte}")
+            break
+
+        
+
+        
+      
 
 
 
