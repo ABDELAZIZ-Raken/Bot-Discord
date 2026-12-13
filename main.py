@@ -69,11 +69,10 @@ async def temps_restant(interaction, ville: str):
 
     texte = f"Temps restant avant la prochaine prière à {ville} : \n\n"
     
-   # maintenant = datetime.now().replace(microsecond=0) # Corrige le problème des décimales dans le temps restant en supprimeant les microsecondes (exemple : Dhuhr : 4:02:51.814059 -> après Dhuhr : 4:02:51)
+    maintenant = datetime.now().replace(microsecond=0) # Corrige le problème des décimales dans le temps restant en supprimeant les microsecondes (exemple : Dhuhr : 4:02:51.814059 -> après Dhuhr : 4:02:51)
     
-    maintenant = datetime(2026, 12, 11, 23, 0) # Me permet de tester le bot a une date et une heure précise 
+   # maintenant = datetime(2026, 12, 11, 23, 0) # Me permet de tester le bot a une date et une heure précise 
    
-    print(texte)
 
     for nom in noms :
         heures_utiles = datetime.strptime(horaires[nom], "%H:%M").time()
@@ -86,7 +85,18 @@ async def temps_restant(interaction, ville: str):
             texte += f"{nom} : {temps_restant}\n"
             break
     else:
-        horaires = await recuperer_horaires(ville, demain)
+        try :
+            horaires = await recuperer_horaires(ville, demain)
+        except aiohttp.ClientResponseError:
+            await interaction.followup.send(f"Erreur lors de la récupération des horaires pour demain : Ville non trouvée")
+            return
+
+        heures_utiles = datetime.strptime(horaires["Fajr"], "%H:%M").time()
+        heure_prière = datetime.combine(demain, heures_utiles)
+        temps_restant = heure_prière - maintenant
+
+        texte += f"\nToutes les prières sont passées pour aujourd'hui. Prochaine prière :\n"
+        texte += f"Fajr (demain) : {temps_restant}\n"
 
     await interaction.followup.send(f"{texte}")
 
