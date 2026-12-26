@@ -109,12 +109,23 @@ async def adhan_voc(interaction):
         await interaction.response.send_message("Vous n'êtes pas connecté à un canal vocal. Veuillez vous connecter à un canal vocal pour utiliser cette commande.")
     else:
         await interaction.response.defer()
-        vocal = await interaction.user.voice.channel.connect()
-        vocal.play(discord.FFmpegPCMAudio('audio/Adhan.mp3'))
-        await asyncio.sleep(5)
-        print("lecture en cours :", vocal.is_playing())
-        print("chiffrement :", vocal.voice_privacy_code)
-        await interaction.followup.send("connexion au canal vocal réussie !")
+
+        vocal = await interaction.user.voice.channel.connect() # me permet de me connecter au canal vocal de l'utilisateur qui a utilisé la commande
+        vocal.play(discord.FFmpegPCMAudio('audio/Adhan.mp3')) # cette ligne me permet de jouer le fichier audio Adhan.mp3 dans le canal vocal souhaité
+        await asyncio.sleep(5) # me permet de faire une pause de 5 secondes pour que le bot puisse se connecter au canal vocal avant de jouer l'audio
+
+        print("lecture en cours :", vocal.is_playing()) # me permet de vérifier si le bot est en train de jouer l'audio dans le canal vocal (console : lecture en cours : True)
+        print("chiffrement :", vocal.voice_privacy_code) # chiffrement transforme le son en code illisible pendant le trajet. Seules les personnes présentes dans le vocal ont la clé pour le retransformer en son. 
+
+        await interaction.followup.send("Connexion au canal vocal réussie !")
+
+        if vocal.is_playing():
+            while vocal.is_playing():
+                await asyncio.sleep(1)
+            await vocal.disconnect()
+            print("Déconnexion du canal vocal réussie !") # coté console, me permet de vérifier si le bot s'est bien déconnecté du canal vocal après la lecture de l'audio
+            await interaction.followup.send("Déconnexion du canal vocal réussie !") # s'affiche dans le chat du serveur discord pour informer l'utilisateur que le bot s'est déconnecté du vocal
+
 
         
       
