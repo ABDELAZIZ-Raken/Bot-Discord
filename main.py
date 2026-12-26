@@ -1,3 +1,4 @@
+import asyncio
 import os
 from pydoc import text
 
@@ -101,6 +102,19 @@ async def temps_restant(interaction, ville: str):
     await interaction.followup.send(f"{texte}")
 
         
+@bot.tree.command(name="adhan", description="Obtenez l'appel à la prière (adhan) + connexion vocale")
+async def adhan_voc(interaction):
+
+    if(interaction.user.voice is None):
+        await interaction.response.send_message("Vous n'êtes pas connecté à un canal vocal. Veuillez vous connecter à un canal vocal pour utiliser cette commande.")
+    else:
+        await interaction.response.defer()
+        vocal = await interaction.user.voice.channel.connect()
+        vocal.play(discord.FFmpegPCMAudio('audio/Adhan.mp3'))
+        await asyncio.sleep(5)
+        print("lecture en cours :", vocal.is_playing())
+        print("chiffrement :", vocal.voice_privacy_code)
+        await interaction.followup.send("connexion au canal vocal réussie !")
 
         
       
