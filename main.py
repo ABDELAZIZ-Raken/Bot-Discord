@@ -9,6 +9,8 @@ import aiohttp
 from horaires import recuperer_horaires
 from datetime import datetime
 from datetime import date, timedelta
+from discord.ext import tasks
+
 
 load_dotenv()
 
@@ -24,6 +26,11 @@ programmation = {
     "salon": None,
 }
 
+
+@tasks.loop(seconds=10.0)
+async def verifier_programmation():
+    print(programmation)
+        
 @bot.event
 async def on_ready():
     print(f"Connecté en tant que {bot.user}")
@@ -33,6 +40,9 @@ async def on_ready():
     await bot.tree.sync(guild=guild)
 
     print("Commandes synchronisées !")
+
+    if verifier_programmation.is_running() == False:
+            verifier_programmation.start()
 
 
 @bot.tree.command(name="heures_prières", description="Obtenez les horaires de prière pour aujourd'hui")
