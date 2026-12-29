@@ -7,6 +7,7 @@ from discord.ext import commands
 from dotenv import load_dotenv
 import aiohttp
 from horaires import recuperer_horaires
+from aide import charger_emojis, creer_page
 from datetime import datetime
 from datetime import date, timedelta
 from discord.ext import tasks
@@ -43,6 +44,8 @@ async def on_ready():
 
     if verifier_programmation.is_running() == False:
             verifier_programmation.start()
+
+    await charger_emojis(bot)
 
 
 @bot.tree.command(name="heures_prières", description="Obtenez les horaires de prière pour aujourd'hui")
@@ -167,5 +170,15 @@ async def adhan_programme(interaction, ville: str, salon: discord.VoiceChannel):
     print(programmation)
 
     
+@bot.tree.command(name="help", description="Afficher les commandes du bot")
+async def aide(interaction):
+    await interaction.response.defer(ephemeral=True) # ephemeral : seul celui qui tape la commande voit l'aide
+
+    commandes = await bot.tree.fetch_commands(guild=interaction.guild) # Discord donne l'identifiant de chaque commande, nécessaire pour les rendre cliquables
+    mentions = {commande.name: commande.mention for commande in commandes}
+
+    page = await creer_page("Accueil", mentions, bot.user.display_avatar.url, programmation)
+    await interaction.followup.send(view=page, file=page.fichier, ephemeral=True)
+
 bot.run(TOKEN)
 
