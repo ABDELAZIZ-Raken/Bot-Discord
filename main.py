@@ -19,6 +19,11 @@ intents = discord.Intents.default()
 
 bot = commands.Bot(command_prefix="!", intents=intents)
 
+programmation = {
+    "ville": None,
+    "salon": None,
+}
+
 @bot.event
 async def on_ready():
     print(f"Connecté en tant que {bot.user}")
@@ -39,8 +44,8 @@ async def prieres(interaction, ville: str):
 
     try :
         horaires = await recuperer_horaires(ville, jour)
-    except aiohttp.ClientResponseError: # Problème de connexion ou de réponse de l'API a cause d'une ville non trouvée (erreur inscrite dans le terminal avant cette correction : ClientResponseError: 503 )
-        await interaction.followup.send(f"Erreur lors de la récupération des horaires : Ville non trouvée")
+    except aiohttp.ClientError: # Problème de connexion ou de réponse de l'API a cause d'une ville non trouvée (erreur inscrite dans le terminal avant cette correction : ClientResponseError: 503 )
+        await interaction.followup.send(f"Erreur lors de la récupération des horaires : Ville introuvable ou API indisponible, réessaie plus tard.")
         return
 
     noms = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
@@ -62,8 +67,8 @@ async def temps_restant(interaction, ville: str):
 
     try :
         horaires = await recuperer_horaires(ville, jour)
-    except aiohttp.ClientResponseError: # Problème de connexion ou de réponse de l'API a cause d'une ville non trouvée (erreur inscrite dans le terminal avant cette correction : ClientResponseError: 503 )
-        await interaction.followup.send(f"Erreur lors de la récupération des horaires : Ville non trouvée")
+    except aiohttp.ClientError: # Problème de connexion ou de réponse de l'API a cause d'une ville non trouvée (erreur inscrite dans le terminal avant cette correction : ClientResponseError: 503 )
+        await interaction.followup.send(f"Erreur lors de la récupération des horaires : Ville introuvable ou API indisponible, réessaie plus tard.")
         return 
 
     noms = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
@@ -88,8 +93,8 @@ async def temps_restant(interaction, ville: str):
     else:
         try :
             horaires = await recuperer_horaires(ville, demain)
-        except aiohttp.ClientResponseError:
-            await interaction.followup.send(f"Erreur lors de la récupération des horaires pour demain : Ville non trouvée")
+        except aiohttp.ClientError:
+            await interaction.followup.send(f"Erreur lors de la récupération des horaires pour demain : Ville introuvable ou API indisponible, réessaie plus tard.")
             return
 
         heures_utiles = datetime.strptime(horaires["Fajr"], "%H:%M").time()
@@ -106,7 +111,7 @@ async def temps_restant(interaction, ville: str):
 async def adhan_voc(interaction):
 
     if(interaction.user.voice is None):
-        await interaction.response.send_message("Vous n'êtes pas connecté à un canal vocal. Veuillez vous connecter à un canal vocal pour utiliser cette commande.")
+        await interaction.response.send_message("Vous n'êtes pas connecté à un canal vocal.")
     else:
         await interaction.response.defer()
 
@@ -126,7 +131,7 @@ async def adhan_voc(interaction):
 async def adhan_stop(interaction):
     vocal = interaction.guild.voice_client
     if(vocal is None):
-            await interaction.response.send_message("Vous n'êtes pas connecté à un canal vocal.")
+            await interaction.response.send_message("Le bot n'est pas en vocal.")
     else:
         if vocal.is_playing():
             vocal.stop()
@@ -134,9 +139,23 @@ async def adhan_stop(interaction):
         else:
             await interaction.response.send_message("Aucune lecture en cours.")
         
-      
+@bot.tree.command(name="adhan_programme", description="Programmer une prière")
+async def adhan_programme(interaction, ville: str, salon: discord.VoiceChannel):
+    await interaction.response.defer()
+    
+    jour = date.today()
+    
+    try :
+        horaires = await recuperer_horaires(ville, jour)
+    except aiohttp.ClientError: # Problème de connexion ou de réponse de l'API a cause d'une ville non trouvée (erreur inscrite dans le terminal avant cette correction : ClientResponseError: 503 )
+        await interaction.followup.send(f"Erreur lors de la récupération des horaires : Ville introuvable ou API indisponible, réessaie plus tard.")
+        return
+    
+    programmation["ville"] = ville
+    programmation["salon"] = salon
+    await interaction.followup.send(f"Programmation de l'adhan pour la ville {ville} dans le salon vocal {salon.name}.")
+    print(programmation)
 
-
-
+    
 bot.run(TOKEN)
 
