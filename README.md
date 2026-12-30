@@ -1,0 +1,91 @@
+<p align="center">
+  <img src="images/accueil.gif" alt="Bot Adhan : horaires et appel à la prière" width="100%" />
+</p>
+
+# Bot Adhan
+
+Un bot Discord qui donne les horaires de prière d'une ville et lance l'Adhan dans un salon vocal, tout seul, à l'heure de chaque prière.
+
+J'ai développé ce projet en Python pour apprendre à utiliser une API, à gérer des tâches de fond et à enregistrer des données.
+
+## Commandes
+
+| Commande | Ce qu'elle fait |
+| --- | --- |
+| `/heures_prières ville` | Affiche les 5 horaires du jour |
+| `/prochaines_prieres ville` | Affiche le temps restant avant la prochaine prière |
+| `/adhan` | Lance l'Adhan dans ton salon vocal |
+| `/stop` | Arrête la lecture en cours |
+| `/adhan_programme ville salon` | Lance l'Adhan automatiquement à chaque prière |
+| `/help` | Ouvre l'aide, avec des pages et des boutons |
+
+## Comment ça marche
+
+1. Avec `/adhan_programme`, on choisit une ville et un salon vocal. Le choix est enregistré dans une base SQLite, donc il est gardé après un redémarrage.
+2. Le bot demande les horaires à l'API [Aladhan](https://aladhan.com/prayer-times-api) une fois par jour, puis les garde en mémoire.
+3. Une tâche de fond compare l'heure actuelle aux horaires toutes les 10 secondes.
+4. À l'heure d'une prière, le bot envoie un message, rejoint le salon, joue l'Adhan, puis repart.
+
+## Organisation du code
+
+| Fichier | Rôle |
+| --- | --- |
+| `main.py` | Lance le bot, contient les commandes et la tâche de fond |
+| `horaires.py` | Récupère les horaires auprès de l'API |
+| `base.py` | Enregistre et relit la ville et le salon dans SQLite |
+| `aide.py` | Construit les pages et les boutons de `/help` |
+| `cartes.py` | Met en forme les réponses du bot en cartes colorées |
+
+**Technologies :** Python, discord.py, aiohttp, SQLite, FFmpeg
+
+## Installation
+
+Il faut Python 3.10 ou plus, [FFmpeg](https://ffmpeg.org/download.html) installé et accessible dans le `PATH`, et un bot créé sur le [portail développeur Discord](https://discord.com/developers/applications).
+
+**1. Inviter le bot** sur ton serveur avec les scopes `bot` et `applications.commands`, et les permissions Voir les salons, Envoyer des messages, Se connecter et Parler.
+
+**2. Récupérer le projet**
+
+```bash
+git clone https://github.com/ABDELAZIZ-Raken/Bot-Discord.git
+cd Bot-Discord
+python -m venv .venv
+```
+
+**3. Activer l'environnement**
+
+```bash
+.venv\Scripts\activate       # Windows
+source .venv/bin/activate    # Linux ou macOS
+```
+
+**4. Installer les dépendances**
+
+```bash
+pip install -r requirements.txt
+```
+
+**5. Créer un fichier `.env`** à la racine du projet :
+
+```env
+DISCORD_TOKEN=le_token_de_ton_bot
+GUILD_ID=l_identifiant_de_ton_serveur
+```
+
+Le token donne le contrôle total du bot : il ne faut jamais le publier. Le fichier `.env` est déjà ignoré par Git.
+
+**6. Lancer le bot**
+
+```bash
+python main.py
+```
+
+## Limites actuelles
+
+- La recherche se fait seulement parmi les villes de France.
+- Le bot gère un seul serveur à la fois.
+- L'heure utilisée est celle de la machine : elle doit être réglée sur l'heure française.
+
+## Auteur
+
+**Abdelaziz Raken**, étudiant en BTS SIO option SLAM · [Mon profil GitHub](https://github.com/ABDELAZIZ-Raken)
