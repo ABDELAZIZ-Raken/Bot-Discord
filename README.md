@@ -16,7 +16,7 @@ J'ai développé ce projet en Python pour apprendre à utiliser une API, à gér
 | `/prochaines_prieres ville` | Affiche le temps restant avant la prochaine prière |
 | `/adhan` | Lance l'Adhan dans ton salon vocal |
 | `/stop` | Arrête la lecture en cours |
-| `/adhan_programme ville salon` | Lance l'Adhan automatiquement à chaque prière |
+| `/adhan_programme ville salon` | Lance l'Adhan automatiquement à chaque prière, avec un rappel 10 minutes avant |
 | `/help` | Ouvre l'aide, avec des pages et des boutons |
 
 ## Aperçu
@@ -34,7 +34,8 @@ J'ai développé ce projet en Python pour apprendre à utiliser une API, à gér
 1. Avec `/adhan_programme`, on choisit une ville et un salon vocal. Le choix est enregistré dans une base SQLite, donc il est gardé après un redémarrage.
 2. Le bot demande les horaires à l'API [Aladhan](https://aladhan.com/prayer-times-api) une fois par jour, puis les garde en mémoire.
 3. Une tâche de fond compare l'heure actuelle aux horaires toutes les 10 secondes.
-4. À l'heure d'une prière, le bot envoie un message, rejoint le salon, joue l'Adhan, puis repart.
+4. Dix minutes avant chaque prière, le bot envoie un rappel dans le chat du salon vocal.
+5. À l'heure de la prière, il envoie un message, rejoint le salon, joue l'Adhan, puis repart.
 
 ## Organisation du code
 
@@ -90,8 +91,15 @@ Le token donne le contrôle total du bot : il ne faut jamais le publier. Le fich
 python main.py
 ```
 
+## Ce que j'ai appris
+
+- **Faire communiquer une commande et une tâche de fond** : la tâche de fond ne reçoit rien de l'utilisateur, elle lit donc les réglages enregistrés par la commande.
+- **Garder les données après un redémarrage** : enregistrer la ville dans SQLite ne suffisait pas, il fallait aussi la relire au lancement du bot.
+- **Éviter qu'une erreur arrête tout** : une connexion au vocal ratée ou un message refusé stoppait la tâche de fond, donc tous les Adhans suivants. Chaque étape à risque est maintenant protégée.
+
 ## Limites actuelles
 
+- Le bot doit rester lancé en permanence, sinon l'Adhan ne part pas.
 - La recherche se fait seulement parmi les villes de France.
 - Le bot gère un seul serveur à la fois.
 - L'heure utilisée est celle de la machine : elle doit être réglée sur l'heure française.
