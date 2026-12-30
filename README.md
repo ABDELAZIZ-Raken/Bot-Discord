@@ -19,6 +19,16 @@ J'ai développé ce projet en Python pour apprendre à utiliser une API, à gér
 | `/adhan_programme ville salon` | Lance l'Adhan automatiquement à chaque prière |
 | `/help` | Ouvre l'aide, avec des pages et des boutons |
 
+## Aperçu
+
+<p align="center">
+  <img src="images/capture-help.png" alt="Page d'accueil de /help avec la prochaine prière" width="600" />
+</p>
+
+| `/heures_prières` | `/prochaines_prieres` |
+| --- | --- |
+| ![Les 5 horaires du jour à Lyon](images/capture-horaires.png) | ![Temps restant avant Fajr à Paris](images/capture-prochaine.png) |
+
 ## Comment ça marche
 
 1. Avec `/adhan_programme`, on choisit une ville et un salon vocal. Le choix est enregistré dans une base SQLite, donc il est gardé après un redémarrage.
