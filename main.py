@@ -28,6 +28,7 @@ programmation = {
     "ville": None,
     "salon": None,
     "dernière": None,
+    "dernier_rappel": None
 }
 
 programmation_heure = {
@@ -39,6 +40,8 @@ programmation_heure = {
 @tasks.loop(seconds=10.0)
 async def verifier_programmation():
     horloge_heure = datetime.now().strftime("%H:%M") # récupère l'heure actuelle toutes les 10 secondes
+    heure_10 = datetime.now() + timedelta(minutes=10)
+    heure_10 = heure_10.strftime("%H:%M")
 
     if programmation["ville"] is None or programmation["salon"] is None:
         return
@@ -60,13 +63,20 @@ async def verifier_programmation():
 
 
     print(programmation_heure["horaires"])
-
-
     
 
     noms = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
 
     for nom in noms:
+        if programmation_heure["horaires"][nom] == heure_10 and programmation["dernier_rappel"] != nom:
+            programmation["dernier_rappel"] = nom
+
+            try:
+                await programmation["salon"].send(view=creer_carte("temps", "Rappel", f"{nom} dans 10 minutes", BLEU))
+            except discord.HTTPException:
+                print(f"Rappel non envoyé pour {nom} : vérifie que le bot peut écrire dans le salon")
+
+
         if programmation_heure["horaires"][nom] == horloge_heure and programmation["dernière"] != nom:
 
             programmation["dernière"] = nom
@@ -99,7 +109,7 @@ async def verifier_programmation():
                 print(f"L'adhan ne peut pas se lancer. Peut-être un problème avec ffmpeg")
                 await vocal.disconnect()
 
-                
+
                 try:
                     await programmation["salon"].send(view=carte_erreur("L'Adhan n'a pas pu se lancer, problème technique."))
                 except discord.HTTPException:
