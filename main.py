@@ -11,7 +11,7 @@ from aide import charger_emojis, creer_page
 from datetime import datetime
 from datetime import date, timedelta
 from discord.ext import tasks
-
+from base import creer_table_programmation, sauvegarder_utilisateurs, charger_utilisateurs
 
 load_dotenv()
 
@@ -96,6 +96,12 @@ async def on_ready():
     await bot.tree.sync(guild=guild)
 
     print("Commandes synchronisées !")
+
+    ligne = charger_utilisateurs(GUILD_ID)
+
+    if ligne is not None:
+        programmation["ville"] = ligne[0]
+        programmation["salon"] = bot.get_channel(ligne[1])
 
     if verifier_programmation.is_running() == False:
             verifier_programmation.start()
@@ -227,6 +233,8 @@ async def adhan_programme(interaction, ville: str, salon: discord.VoiceChannel):
     programmation["ville"] = ville
     programmation["salon"] = salon
 
+    sauvegarder_utilisateurs(interaction.guild.id,ville,salon.id)
+
     await interaction.followup.send(f"Programmation de l'adhan pour la ville {ville} dans le salon vocal {salon.name}.")
     print(programmation)
 
@@ -243,5 +251,7 @@ async def aide(interaction):
     page = await creer_page("Accueil", mentions, bot.user.display_avatar.url, programmation)
     await interaction.followup.send(view=page, file=page.fichier, ephemeral=True)
 
+
+creer_table_programmation()
 bot.run(TOKEN)
 
