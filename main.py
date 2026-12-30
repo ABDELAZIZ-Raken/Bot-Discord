@@ -91,8 +91,21 @@ async def verifier_programmation():
                 print(f"Connexion impossible pour {nom} : vérifie que le salon vocal existe toujours")
                 return
 
+            try:
+                vocal.play(discord.FFmpegPCMAudio('audio/Mohammed-Ramadan-Mecque.mp3'))
+                
 
-            vocal.play(discord.FFmpegPCMAudio('audio/Mohammed-Ramadan-Mecque.mp3'))
+            except discord.DiscordException:
+                print(f"L'adhan ne peut pas se lancer. Peut-être un problème avec ffmpeg")
+                await vocal.disconnect()
+
+                
+                try:
+                    await programmation["salon"].send(view=carte_erreur("L'Adhan n'a pas pu se lancer, problème technique."))
+                except discord.HTTPException:
+                    print("Message non envoyé : vérifie que le bot peut écrire dans le salon")
+                return
+
 
             while vocal.is_playing():
                 await asyncio.sleep(1)
@@ -208,8 +221,15 @@ async def adhan_voc(interaction):
             await interaction.followup.send(view=carte_erreur("Je suis déjà en vocal."))
             return
         vocal = await interaction.user.voice.channel.connect() # me permet de me connecter au canal vocal de l'utilisateur qui a utilisé la commande
-        vocal.play(discord.FFmpegPCMAudio('audio/Mohammed-Ramadan-Mecque.mp3')) # cette ligne me permet de jouer le fichier audio Adhan.mp3 dans le canal vocal souhaité
 
+        try:
+            vocal.play(discord.FFmpegPCMAudio('audio/Mohammed-Ramadan-Mecque.mp3'))
+                        
+        except discord.DiscordException:
+            print(f"L'adhan ne peut pas se lancer. Peut-être un problème avec ffmpeg")
+            await interaction.followup.send(view=carte_erreur("L'Adhan n'a pas pu se lancer, problème technique."))
+            await vocal.disconnect()
+            return
 
         await interaction.followup.send(view=creer_carte("adhan", "Adhan en Cours", f"Dans {vocal.channel.mention}\n-# Pour l'arrêter : /stop", BLEU))
 
