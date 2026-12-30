@@ -85,7 +85,11 @@ async def verifier_programmation():
                     print("Message non envoyé : vérifie que le bot peut écrire dans le salon")
                 return
         
-            vocal = await programmation["salon"].connect()
+            try:
+                vocal = await programmation["salon"].connect()
+            except discord.DiscordException:
+                print(f"Connexion impossible pour {nom} : vérifie que le salon vocal existe toujours")
+                return
 
 
             vocal.play(discord.FFmpegPCMAudio('audio/Mohammed-Ramadan-Mecque.mp3'))
