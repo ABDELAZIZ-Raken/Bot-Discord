@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 import aiohttp
 from horaires import recuperer_horaires
 from aide import charger_emojis, creer_page
+from cartes import BLEU, OR, VERT, carte_erreur, carte_ville_introuvable, creer_carte
 from datetime import datetime
 from datetime import date, timedelta
 from discord.ext import tasks
@@ -72,13 +73,16 @@ async def verifier_programmation():
             print(f"Il est l'heure de la prière {nom} à {programmation['ville']} !")
 
             try:
-                await programmation["salon"].send(f"Il est l'heure de la prière de {nom} !")
+                await programmation["salon"].send(view=creer_carte("prochaine", f"C'est l'heure de {nom}", f"## {programmation['ville'].title()}\n`{horloge_heure}`", OR))
             except discord.HTTPException:
                 print(f"Message non envoyé pour {nom} : vérifie que le bot peut écrire dans le salon")
 
             if programmation["salon"].guild.voice_client is not None:
                 print("Bot déja en vocal adhan sauté")
-                await programmation["salon"].send("Je suis déjà en vocal, Adhan sauté.")
+                try:
+                    await programmation["salon"].send(view=carte_erreur("Je suis déjà en vocal, Adhan sauté."))
+                except discord.HTTPException:
+                    print("Message non envoyé : vérifie que le bot peut écrire dans le salon")
                 return
         
             vocal = await programmation["salon"].connect()
@@ -125,17 +129,17 @@ async def prieres(interaction, ville: str):
     try :
         horaires = await recuperer_horaires(ville, jour)
     except aiohttp.ClientError: # Problème de connexion ou de réponse de l'API a cause d'une ville non trouvée (erreur inscrite dans le terminal avant cette correction : ClientResponseError: 503 )
-        await interaction.followup.send(f"Erreur lors de la récupération des horaires : Ville introuvable ou API indisponible, réessaie plus tard.")
+        await interaction.followup.send(view=carte_ville_introuvable(ville))
         return
 
     noms = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
 
-    texte = f"Horaires de prière à {ville} : \n\n"
+    texte = f"## {ville.title()}\nAujourd'hui\n\n"
     for nom in noms:
-        texte += f"{nom} : {horaires[nom]}\n"
+        texte += f"`{horaires[nom]}`  {nom}\n"
         
     print(texte)
-    await interaction.followup.send(f"{texte}")
+    await interaction.followup.send(view=creer_carte("horaires", "Horaires de Prière", texte, VERT))
 
 
 @bot.tree.command(name="prochaines_prieres", description="Obtenez le temps restant avant la prochaine prière")
@@ -149,12 +153,12 @@ async def temps_restant(interaction, ville: str):
     try :
         horaires = await recuperer_horaires(ville, jour)
     except aiohttp.ClientError: # Problème de connexion ou de réponse de l'API a cause d'une ville non trouvée (erreur inscrite dans le terminal avant cette correction : ClientResponseError: 503 )
-        await interaction.followup.send(f"Erreur lors de la récupération des horaires : Ville introuvable ou API indisponible, réessaie plus tard.")
+        await interaction.followup.send(view=carte_ville_introuvable(ville))
         return 
 
     noms = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
 
-    texte = f"Temps restant avant la prochaine prière à {ville} : \n\n"
+    texte = f"## {ville.title()}\nProchaine Prière\n\n"
     
     maintenant = datetime.now().replace(microsecond=0) # Corrige le problème des décimales dans le temps restant en supprimeant les microsecondes (exemple : Dhuhr : 4:02:51.814059 -> après Dhuhr : 4:02:51)
     
@@ -166,16 +170,16 @@ async def temps_restant(interaction, ville: str):
         heure_prière = datetime.combine(maintenant.date(), heures_utiles)
 
         if heure_prière < maintenant:
-            texte += f"{nom} : Déjà passée\n"
+            texte += f"-# {nom} : Déjà passée\n"
         else: 
             temps_restant = heure_prière - maintenant
-            texte += f"{nom} : {temps_restant}\n"
+            texte += f"**{nom}** : dans `{temps_restant}`\n"
             break
     else:
         try :
             horaires = await recuperer_horaires(ville, demain)
         except aiohttp.ClientError:
-            await interaction.followup.send(f"Erreur lors de la récupération des horaires pour demain : Ville introuvable ou API indisponible, réessaie plus tard.")
+            await interaction.followup.send(view=carte_ville_introuvable(ville))
             return
 
         heures_utiles = datetime.strptime(horaires["Fajr"], "%H:%M").time()
@@ -183,46 +187,46 @@ async def temps_restant(interaction, ville: str):
         temps_restant = heure_prière - maintenant
 
         texte += f"\nToutes les prières sont passées pour aujourd'hui. Prochaine prière :\n"
-        texte += f"Fajr (demain) : {temps_restant}\n"
+        texte += f"**Fajr (demain)** : dans `{temps_restant}`\n"
 
-    await interaction.followup.send(f"{texte}")
+    await interaction.followup.send(view=creer_carte("temps", "Temps Restant", texte, OR))
 
         
 @bot.tree.command(name="adhan", description="Obtenez l'appel à la prière (adhan) + connexion vocale")
 async def adhan_voc(interaction):
 
     if(interaction.user.voice is None):
-        await interaction.response.send_message("Vous n'êtes pas connecté à un canal vocal.")
+        await interaction.response.send_message(view=carte_erreur("Rejoins d'abord un salon vocal."), ephemeral=True)
     else:
         await interaction.response.defer()
 
         if interaction.guild.voice_client is not None : 
-            await interaction.followup.send("Bot déja en vocal")
+            await interaction.followup.send(view=carte_erreur("Je suis déjà en vocal."))
             return
         vocal = await interaction.user.voice.channel.connect() # me permet de me connecter au canal vocal de l'utilisateur qui a utilisé la commande
         vocal.play(discord.FFmpegPCMAudio('audio/Mohammed-Ramadan-Mecque.mp3')) # cette ligne me permet de jouer le fichier audio Adhan.mp3 dans le canal vocal souhaité
 
 
-        await interaction.followup.send("Connexion au canal vocal réussie !")
+        await interaction.followup.send(view=creer_carte("adhan", "Adhan en Cours", f"Dans {vocal.channel.mention}\n-# Pour l'arrêter : /stop", BLEU))
 
         while vocal.is_playing():
             await asyncio.sleep(1)
         await vocal.disconnect()
         print("Déconnexion du canal vocal réussie !") # coté console, me permet de vérifier si le bot s'est bien déconnecté du canal vocal après la lecture de l'audio
-        await interaction.followup.send("Déconnexion du canal vocal réussie !") # s'affiche dans le chat du serveur discord pour informer l'utilisateur que le bot s'est déconnecté du vocal
+        await interaction.followup.send(view=creer_carte("adhan", "Adhan Terminé", "J'ai quitté le salon vocal.", VERT)) # s'affiche dans le chat du serveur discord pour informer l'utilisateur que le bot s'est déconnecté du vocal
 
 
 @bot.tree.command(name="stop", description="Arrêter la lecture de l'adhan")
 async def adhan_stop(interaction):
     vocal = interaction.guild.voice_client
     if(vocal is None):
-            await interaction.response.send_message("Le bot n'est pas en vocal.")
+            await interaction.response.send_message(view=carte_erreur("Je ne suis pas en vocal."), ephemeral=True)
     else:
         if vocal.is_playing():
             vocal.stop()
-            await interaction.response.send_message("Lecture de l'adhan arrêtée.")
+            await interaction.response.send_message(view=creer_carte("stop", "Adhan Arrêté", "La lecture est coupée.", VERT))
         else:
-            await interaction.response.send_message("Aucune lecture en cours.")
+            await interaction.response.send_message(view=carte_erreur("Aucun Adhan en cours."), ephemeral=True)
         
 @bot.tree.command(name="adhan_programme", description="Programmer une prière")
 async def adhan_programme(interaction, ville: str, salon: discord.VoiceChannel):
@@ -233,7 +237,7 @@ async def adhan_programme(interaction, ville: str, salon: discord.VoiceChannel):
     try :
         horaires = await recuperer_horaires(ville, jour)
     except aiohttp.ClientError: # Problème de connexion ou de réponse de l'API a cause d'une ville non trouvée (erreur inscrite dans le terminal avant cette correction : ClientResponseError: 503 )
-        await interaction.followup.send(f"Erreur lors de la récupération des horaires : Ville introuvable ou API indisponible, réessaie plus tard.")
+        await interaction.followup.send(view=carte_ville_introuvable(ville))
         return
 
     programmation_heure["jour"] = jour
@@ -244,7 +248,7 @@ async def adhan_programme(interaction, ville: str, salon: discord.VoiceChannel):
 
     sauvegarder_utilisateurs(interaction.guild.id,ville,salon.id)
 
-    await interaction.followup.send(f"Programmation de l'adhan pour la ville {ville} dans le salon vocal {salon.name}.")
+    await interaction.followup.send(view=creer_carte("programme", "Adhan Programmé", f"## {ville.title()}\nDans {salon.mention}\n-# L'Adhan se lancera tout seul à chaque prière.", VERT))
     print(programmation)
 
 

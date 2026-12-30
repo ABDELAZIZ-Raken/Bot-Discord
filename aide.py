@@ -35,7 +35,7 @@ PAGES = {
         "commandes": {
             "adhan": ("adhan", "Lance l'Adhan dans ton salon vocal"),
             "stop": ("stop", "Arrête la lecture en cours"),
-            "adhan_programme": ("programme", "Enregistre la ville et le salon de l'Adhan automatique\n-# Lancement automatique bientôt disponible"),
+            "adhan_programme": ("programme", "Choisis la ville et le salon : l'Adhan se lance tout seul à chaque prière"),
         },
     },
 }
@@ -77,14 +77,14 @@ async def texte_prochaine_priere(ville, mentions):
     try:
         prochaine, heure, horaires = await prochaine_priere(ville)
     except (aiohttp.ClientError, asyncio.TimeoutError):
-        return f"### {icone} Prochaine prière\nHoraires de {ville} indisponibles pour le moment."
+        return f"### {icone} Prochaine prière\nHoraires de {ville.title()} indisponibles pour le moment."
 
     ligne = " · ".join(
         f"**{nom} {horaires[nom]}**" if nom == prochaine else f"{nom} {horaires[nom]}"
         for nom in ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
     )
     # <t:...:R> : Discord affiche « dans 2 heures » et le met à jour tout seul
-    return f"### {icone} Prochaine prière à {ville}\n# {prochaine} · {horaires[prochaine]}\n<t:{int(heure.timestamp())}:R>\n-# {ligne}"
+    return f"### {icone} Prochaine Prière à {ville.title()}\n# {prochaine} · {horaires[prochaine]}\n<t:{int(heure.timestamp())}:R>\n-# {ligne}"
 
 
 async def creer_page(nom, mentions, avatar, programmation):
