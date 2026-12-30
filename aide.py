@@ -31,11 +31,11 @@ PAGES = {
         "icone": "adhan",
         "couleur": 0x6D84EE,
         "image": "adhan.gif",
-        "intro": "Rejoins un salon vocal, puis lance l'Adhan.",
+        "intro": "Je lance l'Adhan tout seul à chaque prière, ou quand tu le demandes.",
         "commandes": {
-            "adhan": ("adhan", "Lance l'Adhan dans ton salon vocal"),
+            "adhan": ("adhan", "Lance l'Adhan tout de suite dans ton salon vocal"),
             "stop": ("stop", "Arrête la lecture en cours"),
-            "adhan_programme": ("programme", "Choisis la ville et le salon : l'Adhan se lance tout seul à chaque prière"),
+            "adhan_programme": ("programme", "Choisis la ville et le salon : l'Adhan se lance tout seul à chaque prière, avec un rappel 10 minutes avant"),
         },
     },
 }
