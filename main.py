@@ -58,9 +58,9 @@ async def verifier_programmation():
         programmation_heure["jour"] = jour
 
 
-
-
     print(programmation_heure["horaires"])
+
+
     
 
     noms = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
@@ -70,6 +70,11 @@ async def verifier_programmation():
 
             programmation["dernière"] = nom
             print(f"Il est l'heure de la prière {nom} à {programmation['ville']} !")
+
+            try:
+                await programmation["salon"].send(f"Il est l'heure de la prière de {nom} !")
+            except discord.HTTPException:
+                print(f"Message non envoyé pour {nom} : vérifie que le bot peut écrire dans le salon")
 
             if programmation["salon"].guild.voice_client is not None:
                 print("bot déja en vocal adhan sauté")
