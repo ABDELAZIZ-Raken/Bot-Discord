@@ -70,6 +70,10 @@ async def verifier_programmation():
 
             programmation["dernière"] = nom
             print(f"Il est l'heure de la prière {nom} à {programmation['ville']} !")
+
+            if programmation["salon"].guild.voice_client is not None:
+                print("bot déja en vocal adhan sauté")
+                return
         
             vocal = await programmation["salon"].connect()
 
