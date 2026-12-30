@@ -22,15 +22,66 @@ intents = discord.Intents.default()
 
 bot = commands.Bot(command_prefix="!", intents=intents)
 
+
 programmation = {
     "ville": None,
     "salon": None,
+    "dernière": None,
+}
+
+programmation_heure = {
+    "jour": None,
+    "horaires": None,
 }
 
 
 @tasks.loop(seconds=10.0)
 async def verifier_programmation():
-    print(programmation)
+    horloge_heure = datetime.now().strftime("%H:%M") # récupère l'heure actuelle toutes les 10 secondes
+
+    if programmation["ville"] is None or programmation["salon"] is None:
+        return
+    else:
+        print(programmation["ville"], horloge_heure)
+
+    
+    jour = date.today()
+
+    if programmation_heure["jour"] != jour :
+        try :
+            horaires = await recuperer_horaires(programmation["ville"], jour)
+        except aiohttp.ClientError: # Problème de connexion ou de réponse de l'API a cause d'une ville non trouvée (erreur inscrite dans le terminal avant cette correction : ClientResponseError: 503 )
+            print(f"Erreur lors de la récupération des horaires : Ville introuvable ou API indisponible, réessaie plus tard.")
+            return
+        
+        programmation_heure["horaires"] = horaires
+        programmation_heure["jour"] = jour
+
+
+
+
+    print(programmation_heure["horaires"])
+    
+
+    noms = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
+
+    for nom in noms:
+        if programmation_heure["horaires"][nom] == horloge_heure and programmation["dernière"] != nom:
+
+            programmation["dernière"] = nom
+            print(f"Il est l'heure de la prière {nom} à {programmation['ville']} !")
+        
+            vocal = await programmation["salon"].connect()
+
+
+            vocal.play(discord.FFmpegPCMAudio('audio/Mohammed-Ramadan-Mecque.mp3'))
+
+            while vocal.is_playing():
+                await asyncio.sleep(1)
+            await vocal.disconnect()
+            print("Déconnexion du canal vocal réussie !")
+            
+            
         
 @bot.event
 async def on_ready():
@@ -69,6 +120,7 @@ async def prieres(interaction, ville: str):
         
     print(texte)
     await interaction.followup.send(f"{texte}")
+
 
 @bot.tree.command(name="prochaines_prieres", description="Obtenez le temps restant avant la prochaine prière")
 async def temps_restant(interaction, ville: str):
@@ -129,7 +181,7 @@ async def adhan_voc(interaction):
         await interaction.response.defer()
 
         vocal = await interaction.user.voice.channel.connect() # me permet de me connecter au canal vocal de l'utilisateur qui a utilisé la commande
-        vocal.play(discord.FFmpegPCMAudio('audio/Adhan.mp3')) # cette ligne me permet de jouer le fichier audio Adhan.mp3 dans le canal vocal souhaité
+        vocal.play(discord.FFmpegPCMAudio('audio/Mohammed-Ramadan-Mecque.mp3')) # cette ligne me permet de jouer le fichier audio Adhan.mp3 dans le canal vocal souhaité
 
 
         await interaction.followup.send("Connexion au canal vocal réussie !")
@@ -139,6 +191,7 @@ async def adhan_voc(interaction):
         await vocal.disconnect()
         print("Déconnexion du canal vocal réussie !") # coté console, me permet de vérifier si le bot s'est bien déconnecté du canal vocal après la lecture de l'audio
         await interaction.followup.send("Déconnexion du canal vocal réussie !") # s'affiche dans le chat du serveur discord pour informer l'utilisateur que le bot s'est déconnecté du vocal
+
 
 @bot.tree.command(name="stop", description="Arrêter la lecture de l'adhan")
 async def adhan_stop(interaction):
@@ -163,11 +216,17 @@ async def adhan_programme(interaction, ville: str, salon: discord.VoiceChannel):
     except aiohttp.ClientError: # Problème de connexion ou de réponse de l'API a cause d'une ville non trouvée (erreur inscrite dans le terminal avant cette correction : ClientResponseError: 503 )
         await interaction.followup.send(f"Erreur lors de la récupération des horaires : Ville introuvable ou API indisponible, réessaie plus tard.")
         return
-    
+
+    programmation_heure["jour"] = jour
+    programmation_heure["horaires"] = horaires
+
     programmation["ville"] = ville
     programmation["salon"] = salon
+
     await interaction.followup.send(f"Programmation de l'adhan pour la ville {ville} dans le salon vocal {salon.name}.")
     print(programmation)
+
+
 
     
 @bot.tree.command(name="help", description="Afficher les commandes du bot")
