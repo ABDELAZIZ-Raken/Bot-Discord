@@ -104,6 +104,17 @@ Les fichiers audio ne sont pas dans le dépôt, car je n'en ai pas les droits. C
 python main.py
 ```
 
+## Hébergement
+
+Le bot est hébergé sur [FadeHost](https://fadehost.com/discord-bot-hosting/), donc il fonctionne même quand mon PC est éteint. En plus de `DISCORD_TOKEN` et `GUILD_ID`, deux variables d'environnement sont nécessaires :
+
+| Variable | Valeur | Rôle |
+| --- | --- | --- |
+| `TZ` | `Europe/Paris` | Met le serveur à l'heure française |
+| `CHEMIN_BASE` | `/data/base_adhan.db` | Range la base dans un dossier gardé à chaque mise à jour |
+
+Sans `CHEMIN_BASE`, la base est créée dans le dossier du projet. Les fichiers audio ne sont pas sur GitHub : il faut les envoyer à l'hébergeur avec le code.
+
 ## Ce que j'ai appris
 
 - **Faire communiquer une commande et une tâche de fond** : la tâche de fond ne reçoit rien de l'utilisateur, elle lit donc les réglages enregistrés par la commande.
