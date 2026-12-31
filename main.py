@@ -28,6 +28,7 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 programmation = {
     "ville": None,
     "salon": None,
+    "salon_texte": None, # salon où partent les messages
     "dernière": None,
     "dernier_rappel": None,
     "voix": "Mohammed Ramadan, Mecque", # adhan par défaut
@@ -85,7 +86,7 @@ async def verifier_programmation():
             programmation["dernier_rappel"] = nom
 
             try:
-                await programmation["salon"].send(view=creer_carte("temps", "Rappel", f"{nom} dans 10 minutes", BLEU))
+                await programmation["salon_texte"].send(view=creer_carte("temps", "Rappel", f"{nom} dans 10 minutes", BLEU))
             except discord.HTTPException:
                 print(f"Rappel non envoyé pour {nom} : vérifie que le bot peut écrire dans le salon")
 
@@ -96,14 +97,14 @@ async def verifier_programmation():
             print(f"Il est l'heure de la prière {nom} à {programmation['ville']} !")
 
             try:
-                await programmation["salon"].send(view=creer_carte("prochaine", f"C'est l'heure de {nom}", f"## {programmation['ville'].title()}\n`{horloge_heure}`", OR))
+                await programmation["salon_texte"].send(view=creer_carte("prochaine", f"C'est l'heure de {nom}", f"## {programmation['ville'].title()}\n`{horloge_heure}`", OR))
             except discord.HTTPException:
                 print(f"Message non envoyé pour {nom} : vérifie que le bot peut écrire dans le salon")
 
             if programmation["salon"].guild.voice_client is not None:
                 print("Bot déja en vocal adhan sauté")
                 try:
-                    await programmation["salon"].send(view=carte_erreur("Je suis déjà en vocal, Adhan sauté."))
+                    await programmation["salon_texte"].send(view=carte_erreur("Je suis déjà en vocal, Adhan sauté."))
                 except discord.HTTPException:
                     print("Message non envoyé : vérifie que le bot peut écrire dans le salon")
                 return
@@ -124,7 +125,7 @@ async def verifier_programmation():
 
 
                 try:
-                    await programmation["salon"].send(view=carte_erreur("L'Adhan n'a pas pu se lancer, problème technique."))
+                    await programmation["salon_texte"].send(view=carte_erreur("L'Adhan n'a pas pu se lancer, problème technique."))
                 except discord.HTTPException:
                     print("Message non envoyé : vérifie que le bot peut écrire dans le salon")
                 return
@@ -153,6 +154,10 @@ async def on_ready():
         programmation["ville"] = ligne[0]
         programmation["salon"] = bot.get_channel(ligne[1])
         programmation["voix"] = ligne[2]
+        programmation["salon_texte"] = bot.get_channel(ligne[3])
+
+        if programmation["salon_texte"] is None: # salon supprimé : les messages partent dans le chat du vocal
+            programmation["salon_texte"] = programmation["salon"]
 
     if verifier_programmation.is_running() == False:
             verifier_programmation.start()
@@ -277,7 +282,7 @@ async def adhan_stop(interaction):
             await interaction.response.send_message(view=carte_erreur("Aucun Adhan en cours."), ephemeral=True)
         
 @bot.tree.command(name="adhan_programme", description="Programmer une prière")
-async def adhan_programme(interaction, ville: str, salon: discord.VoiceChannel):
+async def adhan_programme(interaction, ville: str, salon: discord.VoiceChannel, salon_texte: discord.TextChannel):
     await interaction.response.defer()
     
     jour = date.today()
@@ -293,10 +298,11 @@ async def adhan_programme(interaction, ville: str, salon: discord.VoiceChannel):
 
     programmation["ville"] = ville
     programmation["salon"] = salon
+    programmation["salon_texte"] = salon_texte
 
-    sauvegarder_utilisateurs(interaction.guild.id,ville,salon.id,programmation["voix"])
+    sauvegarder_utilisateurs(interaction.guild.id,ville,salon.id,programmation["voix"],salon_texte.id)
 
-    await interaction.followup.send(view=creer_carte("programme", "Adhan Programmé", f"## {ville.title()}\nDans {salon.mention}\n-# L'Adhan se lancera tout seul à chaque prière.", VERT))
+    await interaction.followup.send(view=creer_carte("programme", "Adhan Programmé", f"## {ville.title()}\nDans {salon.mention}\nMessages dans {salon_texte.mention}\n-# L'Adhan se lancera tout seul à chaque prière.", VERT))
     print(programmation)
 
 @bot.tree.command(name="choix_voix", description="Choisir l'adhan que vous préférez")
@@ -305,7 +311,7 @@ async def voix_choix(interaction, voix: Literal["Mohammed Ramadan, Mecque", "Ass
     await interaction.response.send_message(view=creer_carte("adhan", "Voix Choisie", f"Tu as choisi : {voix}", VERT))
 
     if programmation["salon"] is not None:
-        sauvegarder_utilisateurs(serveur_id=interaction.guild.id,ville=programmation["ville"], salon_id=programmation["salon"].id, voix=programmation["voix"])
+        sauvegarder_utilisateurs(serveur_id=interaction.guild.id,ville=programmation["ville"], salon_id=programmation["salon"].id, voix=programmation["voix"], salon_texte_id=programmation["salon_texte"].id)
 
 
 

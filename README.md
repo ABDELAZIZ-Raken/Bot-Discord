@@ -16,7 +16,7 @@ J'ai développé ce projet en Python pour apprendre à utiliser une API, à gér
 | `/prochaines_prieres ville` | Affiche le temps restant avant la prochaine prière |
 | `/adhan` | Lance l'Adhan dans ton salon vocal |
 | `/stop` | Arrête la lecture en cours |
-| `/adhan_programme ville salon` | Lance l'Adhan automatiquement à chaque prière, avec un rappel 10 minutes avant |
+| `/adhan_programme ville salon salon_texte` | Lance l'Adhan automatiquement à chaque prière, avec un rappel 10 minutes avant |
 | `/choix_voix voix` | Choisit la voix de l'Adhan : La Mecque, Médine, Al-Aqsa, Égypte ou Maroc |
 | `/help` | Ouvre l'aide, avec des pages et des boutons |
 
@@ -32,10 +32,10 @@ J'ai développé ce projet en Python pour apprendre à utiliser une API, à gér
 
 ## Comment ça marche
 
-1. Avec `/adhan_programme`, on choisit une ville et un salon vocal. Le choix est enregistré dans une base SQLite, donc il est gardé après un redémarrage.
+1. Avec `/adhan_programme`, on choisit une ville, un salon vocal et un salon textuel pour les messages. Le choix est enregistré dans une base SQLite, donc il est gardé après un redémarrage.
 2. Le bot demande les horaires à l'API [Aladhan](https://aladhan.com/prayer-times-api) une fois par jour, puis les garde en mémoire.
 3. Une tâche de fond compare l'heure actuelle aux horaires toutes les 10 secondes.
-4. Dix minutes avant chaque prière, le bot envoie un rappel dans le chat du salon vocal.
+4. Dix minutes avant chaque prière, le bot envoie un rappel dans le salon textuel.
 5. À l'heure de la prière, il envoie un message, rejoint le salon, joue l'Adhan, puis repart. La voix choisie avec `/choix_voix` est aussi gardée après un redémarrage.
 
 ## Organisation du code
@@ -44,7 +44,7 @@ J'ai développé ce projet en Python pour apprendre à utiliser une API, à gér
 | --- | --- |
 | `main.py` | Lance le bot, contient les commandes et la tâche de fond |
 | `horaires.py` | Récupère les horaires auprès de l'API |
-| `base.py` | Enregistre et relit la ville, le salon et la voix dans SQLite |
+| `base.py` | Enregistre et relit la ville, les salons et la voix dans SQLite |
 | `aide.py` | Construit les pages et les boutons de `/help` |
 | `cartes.py` | Met en forme les réponses du bot en cartes colorées |
 
