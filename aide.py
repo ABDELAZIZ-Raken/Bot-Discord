@@ -36,6 +36,7 @@ PAGES = {
             "adhan": ("adhan", "Lance l'Adhan tout de suite dans ton salon vocal"),
             "stop": ("stop", "Arrête la lecture en cours"),
             "adhan_programme": ("programme", "Choisis la ville, le salon vocal et le salon des messages : l'Adhan se lance tout seul à chaque prière, avec un rappel 10 minutes avant"),
+            "ecouter_voix": ("adhan", "Écoute une voix avant de la choisir"),
             "choix_voix": ("adhan", "Choisis la voix de l'Adhan"),
         },
     },

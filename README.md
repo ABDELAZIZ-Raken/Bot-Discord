@@ -17,6 +17,7 @@ J'ai développé ce projet en Python pour apprendre à utiliser une API, à gér
 | `/adhan` | Lance l'Adhan dans ton salon vocal |
 | `/stop` | Arrête la lecture en cours |
 | `/adhan_programme ville salon salon_texte` | Lance l'Adhan automatiquement à chaque prière, avec un rappel 10 minutes avant |
+| `/ecouter_voix voix` | Envoie l'Adhan choisi en privé, pour l'écouter avant de choisir |
 | `/choix_voix voix` | Choisit la voix de l'Adhan : La Mecque, Médine, Al-Aqsa, Égypte ou Maroc |
 | `/help` | Ouvre l'aide, avec des pages et des boutons |
 

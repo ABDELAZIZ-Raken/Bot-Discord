@@ -280,6 +280,7 @@ async def adhan_stop(interaction):
             await interaction.response.send_message(view=creer_carte("stop", "Adhan Arrêté", "La lecture est coupée.", VERT))
         else:
             await interaction.response.send_message(view=carte_erreur("Aucun Adhan en cours."), ephemeral=True)
+
         
 @bot.tree.command(name="adhan_programme", description="Programmer une prière")
 async def adhan_programme(interaction, ville: str, salon: discord.VoiceChannel, salon_texte: discord.TextChannel):
@@ -314,6 +315,13 @@ async def voix_choix(interaction, voix: Literal["Mohammed Ramadan, Mecque", "Ass
         sauvegarder_utilisateurs(serveur_id=interaction.guild.id,ville=programmation["ville"], salon_id=programmation["salon"].id, voix=programmation["voix"], salon_texte_id=programmation["salon_texte"].id)
 
 
+@bot.tree.command(name="ecouter_voix", description="Permet d'écouter une voix avant de la choisir")
+async def ecoute_voix(interaction, voix: Literal["Mohammed Ramadan, Mecque", "Assim Boukhari, Médine", "Naji Kazaz, Al-Aqsa", "Abdelbasset Abdessamad, Égypte", "Omar Al-Kazabri, Maroc"]):
+    await interaction.response.defer(ephemeral=True)
+
+    await interaction.followup.send(view=creer_carte("adhan", "Écoute", f"Voici : {voix}", BLEU))
+    await interaction.followup.send(file=discord.File(prière_choix[voix]), ephemeral=True)
+    
 
     
 @bot.tree.command(name="help", description="Afficher les commandes du bot")
