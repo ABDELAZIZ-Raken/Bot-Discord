@@ -6,7 +6,8 @@ def creer_table_programmation():
         CREATE TABLE IF NOT EXISTS utilisateurs (
             serveur_id INTEGER PRIMARY KEY,
             ville TEXT,
-            salon_id INTEGER
+            salon_id INTEGER,
+            voix TEXT
         )
     """)
 
@@ -14,11 +15,11 @@ def creer_table_programmation():
     connexion.close()
 
 
-def sauvegarder_utilisateurs(serveur_id, ville, salon_id):
+def sauvegarder_utilisateurs(serveur_id, ville, salon_id, voix):
     connexion = sqlite3.connect("base_adhan.db")
     connexion.execute(
-        "INSERT OR REPLACE INTO utilisateurs (serveur_id, ville, salon_id) VALUES (?, ?, ?)",
-        (serveur_id, ville, salon_id),
+        "INSERT OR REPLACE INTO utilisateurs (serveur_id, ville, salon_id, voix) VALUES (?, ?, ?, ?)",
+        (serveur_id, ville, salon_id, voix),
     )
 
     connexion.commit()                          # enregistre
@@ -27,7 +28,7 @@ def sauvegarder_utilisateurs(serveur_id, ville, salon_id):
 def charger_utilisateurs(serveur_id):
     connexion = sqlite3.connect("base_adhan.db")
     ligne = connexion.execute(
-        "SELECT ville, salon_id FROM utilisateurs WHERE serveur_id = ?",
+        "SELECT ville, salon_id, voix FROM utilisateurs WHERE serveur_id = ?",
         (serveur_id,),
     ).fetchone()
     connexion.close()

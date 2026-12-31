@@ -17,6 +17,7 @@ J'ai développé ce projet en Python pour apprendre à utiliser une API, à gér
 | `/adhan` | Lance l'Adhan dans ton salon vocal |
 | `/stop` | Arrête la lecture en cours |
 | `/adhan_programme ville salon` | Lance l'Adhan automatiquement à chaque prière, avec un rappel 10 minutes avant |
+| `/choix_voix voix` | Choisit la voix de l'Adhan : La Mecque, Médine, Al-Aqsa, Égypte ou Maroc |
 | `/help` | Ouvre l'aide, avec des pages et des boutons |
 
 ## Aperçu
@@ -35,7 +36,7 @@ J'ai développé ce projet en Python pour apprendre à utiliser une API, à gér
 2. Le bot demande les horaires à l'API [Aladhan](https://aladhan.com/prayer-times-api) une fois par jour, puis les garde en mémoire.
 3. Une tâche de fond compare l'heure actuelle aux horaires toutes les 10 secondes.
 4. Dix minutes avant chaque prière, le bot envoie un rappel dans le chat du salon vocal.
-5. À l'heure de la prière, il envoie un message, rejoint le salon, joue l'Adhan, puis repart.
+5. À l'heure de la prière, il envoie un message, rejoint le salon, joue l'Adhan, puis repart. La voix choisie avec `/choix_voix` est aussi gardée après un redémarrage.
 
 ## Organisation du code
 
@@ -43,7 +44,7 @@ J'ai développé ce projet en Python pour apprendre à utiliser une API, à gér
 | --- | --- |
 | `main.py` | Lance le bot, contient les commandes et la tâche de fond |
 | `horaires.py` | Récupère les horaires auprès de l'API |
-| `base.py` | Enregistre et relit la ville et le salon dans SQLite |
+| `base.py` | Enregistre et relit la ville, le salon et la voix dans SQLite |
 | `aide.py` | Construit les pages et les boutons de `/help` |
 | `cartes.py` | Met en forme les réponses du bot en cartes colorées |
 
@@ -85,7 +86,19 @@ GUILD_ID=l_identifiant_de_ton_serveur
 
 Le token donne le contrôle total du bot : il ne faut jamais le publier. Le fichier `.env` est déjà ignoré par Git.
 
-**6. Lancer le bot**
+**6. Ajouter les Adhans**
+
+Les fichiers audio ne sont pas dans le dépôt, car je n'en ai pas les droits. Crée un dossier `audio` à la racine du projet, puis mets-y ces cinq fichiers en respectant leur nom :
+
+| Fichier | Adhan à télécharger |
+| --- | --- |
+| `MRM.mp3` | Mohammed Ramadan Saad (3:39), [La Mecque](https://fr.assabile.com/adhan-call-prayer/makkah) |
+| `ABM.mp3` | Assim Boukhari (4:41), [Médine](https://fr.assabile.com/adhan-call-prayer/madinah) |
+| `NKA.mp3` | Naji Kazaz (3:46), [Al-Aqsa](https://fr.assabile.com/adhan-call-prayer/al-aqsa) |
+| `AAE.mp3` | Abdelbasset Abdessamad (3:20, Le Caire), [Égypte](https://fr.assabile.com/adhan-call-prayer/egypt) |
+| `OKM.mp3` | Omar Al-Kazabri (3:57), [Maroc](https://fr.assabile.com/adhan-call-prayer/morocco) |
+
+**7. Lancer le bot**
 
 ```bash
 python main.py

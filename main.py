@@ -13,6 +13,7 @@ from datetime import datetime
 from datetime import date, timedelta
 from discord.ext import tasks
 from base import creer_table_programmation, sauvegarder_utilisateurs, charger_utilisateurs
+from typing import Literal
 
 load_dotenv()
 
@@ -28,13 +29,25 @@ programmation = {
     "ville": None,
     "salon": None,
     "dernière": None,
-    "dernier_rappel": None
+    "dernier_rappel": None,
+    "voix": "Mohammed Ramadan, Mecque", # adhan par défaut
 }
 
 programmation_heure = {
     "jour": None,
     "horaires": None,
 }
+
+prière_choix = {
+
+    "Mohammed Ramadan, Mecque": "audio/MRM.mp3",
+    "Assim Boukhari, Médine": "audio/ABM.mp3",
+    "Naji Kazaz, Al-Aqsa": "audio/NKA.mp3",
+    "Abdelbasset Abdessamad, Égypte": "audio/AAE.mp3",
+    "Omar Al-Kazabri, Maroc": "audio/OKM.mp3",
+}
+    
+
 
 
 @tasks.loop(seconds=10.0)
@@ -102,7 +115,7 @@ async def verifier_programmation():
                 return
 
             try:
-                vocal.play(discord.FFmpegPCMAudio('audio/Mohammed-Ramadan-Mecque.mp3'))
+                vocal.play(discord.FFmpegPCMAudio(prière_choix[programmation["voix"]]))
                 
 
             except discord.DiscordException:
@@ -139,6 +152,7 @@ async def on_ready():
     if ligne is not None:
         programmation["ville"] = ligne[0]
         programmation["salon"] = bot.get_channel(ligne[1])
+        programmation["voix"] = ligne[2]
 
     if verifier_programmation.is_running() == False:
             verifier_programmation.start()
@@ -233,7 +247,7 @@ async def adhan_voc(interaction):
         vocal = await interaction.user.voice.channel.connect() # me permet de me connecter au canal vocal de l'utilisateur qui a utilisé la commande
 
         try:
-            vocal.play(discord.FFmpegPCMAudio('audio/Mohammed-Ramadan-Mecque.mp3'))
+            vocal.play(discord.FFmpegPCMAudio(prière_choix[programmation["voix"]]))
                         
         except discord.DiscordException:
             print(f"L'adhan ne peut pas se lancer. Peut-être un problème avec ffmpeg")
@@ -280,10 +294,18 @@ async def adhan_programme(interaction, ville: str, salon: discord.VoiceChannel):
     programmation["ville"] = ville
     programmation["salon"] = salon
 
-    sauvegarder_utilisateurs(interaction.guild.id,ville,salon.id)
+    sauvegarder_utilisateurs(interaction.guild.id,ville,salon.id,programmation["voix"])
 
     await interaction.followup.send(view=creer_carte("programme", "Adhan Programmé", f"## {ville.title()}\nDans {salon.mention}\n-# L'Adhan se lancera tout seul à chaque prière.", VERT))
     print(programmation)
+
+@bot.tree.command(name="choix_voix", description="Choisir l'adhan que vous préférez")
+async def voix_choix(interaction, voix: Literal["Mohammed Ramadan, Mecque", "Assim Boukhari, Médine", "Naji Kazaz, Al-Aqsa", "Abdelbasset Abdessamad, Égypte", "Omar Al-Kazabri, Maroc"]):
+    programmation["voix"] = voix
+    await interaction.response.send_message(view=creer_carte("adhan", "Voix Choisie", f"Tu as choisi : {voix}", VERT))
+
+    if programmation["salon"] is not None:
+        sauvegarder_utilisateurs(serveur_id=interaction.guild.id,ville=programmation["ville"], salon_id=programmation["salon"].id, voix=programmation["voix"])
 
 
 
