@@ -283,6 +283,7 @@ async def adhan_stop(interaction):
 
         
 @bot.tree.command(name="adhan_programme", description="Programmer une prière")
+@discord.app_commands.default_permissions(manage_guild=True) # réservé à ceux qui gèrent le serveur
 async def adhan_programme(interaction, ville: str, salon: discord.VoiceChannel, salon_texte: discord.TextChannel):
     await interaction.response.defer()
     
@@ -307,6 +308,7 @@ async def adhan_programme(interaction, ville: str, salon: discord.VoiceChannel, 
     print(programmation)
 
 @bot.tree.command(name="choix_voix", description="Choisir l'adhan que vous préférez")
+@discord.app_commands.default_permissions(manage_guild=True) # réservé à ceux qui gèrent le serveur
 async def voix_choix(interaction, voix: Literal["Mohammed Ramadan, Mecque", "Assim Boukhari, Médine", "Naji Kazaz, Al-Aqsa", "Abdelbasset Abdessamad, Égypte", "Omar Al-Kazabri, Maroc"]):
     programmation["voix"] = voix
     await interaction.response.send_message(view=creer_carte("adhan", "Voix Choisie", f"Tu as choisi : {voix}", VERT))
